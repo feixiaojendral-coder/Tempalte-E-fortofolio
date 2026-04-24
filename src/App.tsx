@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { 
   ArrowUpRight, 
   Mail, 
@@ -64,45 +64,13 @@ const showcaseData = [
   }
 ];
 
-const Counter = ({ target, duration = 2 }: { target: number, duration?: number }) => {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    let startTime: number;
-    let animationFrame: number;
-
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
-      setCount(Math.floor(progress * target));
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(animate);
-      }
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        animationFrame = requestAnimationFrame(animate);
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.5 });
-
-    if (ref.current) observer.observe(ref.current);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-      observer.disconnect();
-    };
-  }, [target, duration]);
-
-  return <span ref={ref}>{count}</span>;
+const Counter = ({ target }: { target: number }) => {
+  return <span>{target}</span>;
 };
 
 export default function App() {
   const [activeShowcase, setActiveShowcase] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -110,36 +78,16 @@ export default function App() {
     restDelta: 0.001
   });
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const revealVariants = {
+  const revealVariants: any = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } }
   };
 
-  if (loading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c105c]">
-        <div className="w-[300px] text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] mb-4 text-white/70">Loading Experience</p>
-          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-            <motion.div 
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1.5, ease: "easeInOut" }}
-              className="h-full bg-accent shadow-[0_0_15px_#cbff9c]" 
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="relative min-h-screen custom-scrollbar">
+      {/* Diagnostic - will show if App renders at all */}
+      <div className="sr-only">App Loaded</div>
+      
       <div className="page-grid" />
       
       {/* Scroll Progress */}
